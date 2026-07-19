@@ -1,5 +1,5 @@
 import React from 'react';
-import { RiskFlag } from '../types/analysis';
+import type { RiskFlag } from '../types/analysis';
 
 interface RiskCardProps {
   risks: RiskFlag[];

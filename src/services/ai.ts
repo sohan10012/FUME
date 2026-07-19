@@ -1,4 +1,4 @@
-import { ClientIntelligence } from '../types/analysis';
+import type { ClientIntelligence } from '../types/analysis';
 
 const SYSTEM_PROMPT = `You are an expert client intelligence AI designed to analyze coach-client conversations and extract structured insights.
 

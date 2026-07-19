@@ -1,5 +1,5 @@
 import React from 'react';
-import { MetricInsight } from '../types/analysis';
+import type { MetricInsight } from '../types/analysis';
 
 interface InsightCardProps {
   title: string;

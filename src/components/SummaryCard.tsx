@@ -1,5 +1,5 @@
 import React from 'react';
-import { ClientIntelligence } from '../types/analysis';
+import type { ClientIntelligence } from '../types/analysis';
 
 interface SummaryCardProps {
   data: ClientIntelligence;
