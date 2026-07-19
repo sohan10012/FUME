@@ -319,9 +319,9 @@ function App() {
           {analysisResult && !isAnalyzing && editableData && (
             <div className="space-y-6">
               {isEditing ? (
-                <div className="bg-white border border-slate-200 p-6 rounded-md shadow-sm space-y-4">
+                <div className="bg-white border border-slate-200 p-6 rounded-md shadow-sm space-y-6">
                   <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Edit Report Contents</h3>
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-500 mb-1">Weekly Summary</label>
                       <textarea
@@ -340,6 +340,262 @@ function App() {
                         className="w-full p-2 border border-slate-200 rounded text-sm font-sans"
                         rows={2}
                       />
+                    </div>
+
+                    <div className="border-t border-slate-100 pt-3 space-y-3">
+                      <span className="block text-xs font-bold text-slate-600">Metric Insights</span>
+                      
+                      <div className="bg-slate-50 p-3 rounded space-y-2 border border-slate-100">
+                        <span className="block text-xs font-bold text-slate-700">Nutrition</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Status</label>
+                            <input
+                              type="text"
+                              value={editableData.nutrition.status || ''}
+                              onChange={(e) => handleNestedFieldChange('nutrition', 'status', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Classification</label>
+                            <select
+                              value={editableData.nutrition.classification}
+                              onChange={(e) => handleNestedFieldChange('nutrition', 'classification', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs bg-white"
+                            >
+                              <option value="Confirmed Fact">Confirmed Fact</option>
+                              <option value="Client Reported">Client Reported</option>
+                              <option value="AI Inference">AI Inference</option>
+                              <option value="Unavailable">Unavailable</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Confidence (%)</label>
+                            <input
+                              type="number"
+                              value={editableData.nutrition.confidence}
+                              onChange={(e) => handleNestedFieldChange('nutrition', 'confidence', parseInt(e.target.value) || 0)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-500 font-medium">Evidence</label>
+                          <textarea
+                            value={editableData.nutrition.evidence}
+                            onChange={(e) => handleNestedFieldChange('nutrition', 'evidence', e.target.value)}
+                            className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            rows={2}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 p-3 rounded space-y-2 border border-slate-100">
+                        <span className="block text-xs font-bold text-slate-700">Exercise / Steps</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Status</label>
+                            <input
+                              type="text"
+                              value={editableData.exercise.status || ''}
+                              onChange={(e) => handleNestedFieldChange('exercise', 'status', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Steps</label>
+                            <input
+                              type="text"
+                              value={editableData.exercise.steps || ''}
+                              onChange={(e) => handleNestedFieldChange('exercise', 'steps', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Classification</label>
+                            <select
+                              value={editableData.exercise.classification}
+                              onChange={(e) => handleNestedFieldChange('exercise', 'classification', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs bg-white"
+                            >
+                              <option value="Confirmed Fact">Confirmed Fact</option>
+                              <option value="Client Reported">Client Reported</option>
+                              <option value="AI Inference">AI Inference</option>
+                              <option value="Unavailable">Unavailable</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Confidence (%)</label>
+                            <input
+                              type="number"
+                              value={editableData.exercise.confidence}
+                              onChange={(e) => handleNestedFieldChange('exercise', 'confidence', parseInt(e.target.value) || 0)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Evidence</label>
+                            <textarea
+                              value={editableData.exercise.evidence}
+                              onChange={(e) => handleNestedFieldChange('exercise', 'evidence', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                              rows={2}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 p-3 rounded space-y-2 border border-slate-100">
+                        <span className="block text-xs font-bold text-slate-700">Sleep</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Quality</label>
+                            <input
+                              type="text"
+                              value={editableData.sleep.quality || ''}
+                              onChange={(e) => handleNestedFieldChange('sleep', 'quality', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Classification</label>
+                            <select
+                              value={editableData.sleep.classification}
+                              onChange={(e) => handleNestedFieldChange('sleep', 'classification', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs bg-white"
+                            >
+                              <option value="Confirmed Fact">Confirmed Fact</option>
+                              <option value="Client Reported">Client Reported</option>
+                              <option value="AI Inference">AI Inference</option>
+                              <option value="Unavailable">Unavailable</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Confidence (%)</label>
+                            <input
+                              type="number"
+                              value={editableData.sleep.confidence}
+                              onChange={(e) => handleNestedFieldChange('sleep', 'confidence', parseInt(e.target.value) || 0)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-500 font-medium">Evidence</label>
+                          <textarea
+                            value={editableData.sleep.evidence}
+                            onChange={(e) => handleNestedFieldChange('sleep', 'evidence', e.target.value)}
+                            className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            rows={2}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 p-3 rounded space-y-2 border border-slate-100">
+                        <span className="block text-xs font-bold text-slate-700">Water Intake</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Amount</label>
+                            <input
+                              type="text"
+                              value={editableData.water.amount || ''}
+                              onChange={(e) => handleNestedFieldChange('water', 'amount', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Classification</label>
+                            <select
+                              value={editableData.water.classification}
+                              onChange={(e) => handleNestedFieldChange('water', 'classification', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs bg-white"
+                            >
+                              <option value="Confirmed Fact">Confirmed Fact</option>
+                              <option value="Client Reported">Client Reported</option>
+                              <option value="AI Inference">AI Inference</option>
+                              <option value="Unavailable">Unavailable</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Confidence (%)</label>
+                            <input
+                              type="number"
+                              value={editableData.water.confidence}
+                              onChange={(e) => handleNestedFieldChange('water', 'confidence', parseInt(e.target.value) || 0)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-500 font-medium">Evidence</label>
+                          <textarea
+                            value={editableData.water.evidence}
+                            onChange={(e) => handleNestedFieldChange('water', 'evidence', e.target.value)}
+                            className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            rows={2}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 p-3 rounded space-y-2 border border-slate-100">
+                        <span className="block text-xs font-bold text-slate-700">Symptoms / Stress</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Symptoms</label>
+                            <input
+                              type="text"
+                              value={editableData.stress.symptoms || ''}
+                              onChange={(e) => handleNestedFieldChange('stress', 'symptoms', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Stress</label>
+                            <input
+                              type="text"
+                              value={editableData.stress.stress || ''}
+                              onChange={(e) => handleNestedFieldChange('stress', 'stress', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Classification</label>
+                            <select
+                              value={editableData.stress.classification}
+                              onChange={(e) => handleNestedFieldChange('stress', 'classification', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs bg-white"
+                            >
+                              <option value="Confirmed Fact">Confirmed Fact</option>
+                              <option value="Client Reported">Client Reported</option>
+                              <option value="AI Inference">AI Inference</option>
+                              <option value="Unavailable">Unavailable</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Confidence (%)</label>
+                            <input
+                              type="number"
+                              value={editableData.stress.confidence}
+                              onChange={(e) => handleNestedFieldChange('stress', 'confidence', parseInt(e.target.value) || 0)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-500 font-medium">Evidence</label>
+                          <textarea
+                            value={editableData.stress.evidence}
+                            onChange={(e) => handleNestedFieldChange('stress', 'evidence', e.target.value)}
+                            className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                            rows={2}
+                          />
+                        </div>
+                      </div>
                     </div>
 
                     <div className="border-t border-slate-100 pt-3 space-y-2">
@@ -367,8 +623,49 @@ function App() {
                         />
                       ))}
                     </div>
+
+                    <div className="border-t border-slate-100 pt-3 space-y-2">
+                      <span className="block text-xs font-bold text-slate-600">Risk Flags</span>
+                      {editableData.risk_flags.map((risk, index) => (
+                        <div key={index} className="bg-slate-50 p-2.5 rounded border border-slate-100 space-y-2">
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] text-slate-500 font-medium">Risk Title</label>
+                              <input
+                                type="text"
+                                value={risk.title}
+                                onChange={(e) => handleRiskChange(index, 'title', e.target.value)}
+                                className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] text-slate-500 font-medium">Severity</label>
+                              <select
+                                value={risk.severity}
+                                onChange={(e) => handleRiskChange(index, 'severity', e.target.value)}
+                                className="w-full p-1.5 border border-slate-200 rounded text-xs bg-white"
+                              >
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-500 font-medium">Evidence</label>
+                            <textarea
+                              value={risk.evidence}
+                              onChange={(e) => handleRiskChange(index, 'evidence', e.target.value)}
+                              className="w-full p-1.5 border border-slate-200 rounded text-xs"
+                              rows={1}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
+
               ) : (
                 <>
                   <SummaryCard data={analysisResult} />
