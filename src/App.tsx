@@ -5,6 +5,7 @@ import { SummaryCard } from './components/SummaryCard';
 import { InsightCard } from './components/InsightCard';
 import { RiskCard } from './components/RiskCard';
 import { HumanReview } from './components/HumanReview';
+import { analyzeConversation } from './services/ai';
 
 const mockData: ClientIntelligence = {
   weekly_summary: "The client experienced a hectic and stressful week due to school reopening and office pressures. They suffered from persistent acidity and bloating, linked to irregular meals, late nights, and high stress. However, by the end of the week (Day 8), the client's energy levels improved significantly after achieving 8 hours of sleep and completing 30 minutes of exercise.",
@@ -129,9 +130,9 @@ function App() {
     setReviewStatus('Pending');
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      setAnalysisResult(mockData);
-      setEditableData(JSON.parse(JSON.stringify(mockData)));
+      const result = await analyzeConversation(conversationText, apiKey, provider);
+      setAnalysisResult(result);
+      setEditableData(JSON.parse(JSON.stringify(result)));
     } catch (err: any) {
       setError(err.message || 'An error occurred during analysis.');
     } finally {
