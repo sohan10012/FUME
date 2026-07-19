@@ -6,11 +6,11 @@ This document outlines the design decisions, assumptions, potential failure mode
 
 ## What I Built
 
-I built a client intelligence dashboard for health and fitness coaches. The application takes multi-day coaching logs or transcripts and uses GenAI (Gemini or OpenAI) to extract structured insights. 
+I built a client intelligence dashboard for health and fitness coaches. The application takes multi-day coaching logs or transcripts and uses Google's Gemini API to extract structured insights. 
 
 Key features include:
 1.  **Dashboard UI**: Clean, responsive layout showcasing Weekly Summary, Metrics, and Risk Flags.
-2.  **Dual API Integration**: A selection interface supporting both Gemini and OpenAI with client-side API key configuration saved in `localStorage`.
+2.  **API Key Configuration**: Secure client-side configuration of API keys saved in browser `localStorage`.
 3.  **Human-in-the-Loop Override**: Interactive fields allowing coaches to manually edit and correct the extracted information before saving and approving the weekly profile.
 4.  **Schema Parser & Guard**: A service layer that validates incoming JSON and ensures data sanity (converting incorrect structures into safe defaults).
 

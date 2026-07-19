@@ -73,9 +73,6 @@ const mockData: ClientIntelligence = {
 
 function App() {
   const [apiKey, setApiKey] = useState(() => localStorage.getItem('fume_api_key') || '');
-  const [provider, setProvider] = useState<'gemini' | 'openai'>(() => {
-    return (localStorage.getItem('fume_provider') as 'gemini' | 'openai') || 'gemini';
-  });
   const [conversationText, setConversationText] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,10 +85,6 @@ function App() {
   useEffect(() => {
     localStorage.setItem('fume_api_key', apiKey);
   }, [apiKey]);
-
-  useEffect(() => {
-    localStorage.setItem('fume_provider', provider);
-  }, [provider]);
 
   const loadSample = () => {
     setConversationText(sampleConversation);
@@ -131,7 +124,7 @@ function App() {
     setReviewStatus('Pending');
 
     try {
-      const result = await analyzeConversation(conversationText, apiKey, provider);
+      const result = await analyzeConversation(conversationText, apiKey);
       setAnalysisResult(result);
       setEditableData(JSON.parse(JSON.stringify(result)));
     } catch (err: any) {
@@ -209,18 +202,6 @@ function App() {
       <section className="bg-slate-50 border border-slate-200 p-5 rounded-md space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <h2 className="text-sm font-semibold text-slate-800 uppercase tracking-wider">API Configuration</h2>
-          <div className="flex items-center space-x-2">
-            <span className="text-xs text-slate-500 font-medium">Provider:</span>
-            <select
-              id="select-provider"
-              value={provider}
-              onChange={(e) => setProvider(e.target.value as 'gemini' | 'openai')}
-              className="bg-white border border-slate-200 text-xs rounded px-2.5 py-1 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-slate-400"
-            >
-              <option value="gemini">Gemini API</option>
-              <option value="openai">OpenAI API</option>
-            </select>
-          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
@@ -229,7 +210,7 @@ function App() {
             type="password"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder={`Enter ${provider === 'gemini' ? 'Gemini' : 'OpenAI'} API Key...`}
+            placeholder="Enter Gemini API Key..."
             className="flex-1 bg-white border border-slate-200 text-sm rounded px-3 py-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400"
           />
           <button

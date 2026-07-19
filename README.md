@@ -4,11 +4,11 @@ This prototype was built as part of the **FUME GenAI Product Intern Assignment**
 
 ## Overview
 
-FUME is a web-based client intelligence portal designed for health and fitness coaches. It processes client-coach conversation transcripts using LLMs (Gemini API or OpenAI API) and generates structured, evidence-grounded client profiles. The system is designed to prevent AI hallucinations by enforcing strict evidence quote citations and includes a human-in-the-loop review interface to edit and approve findings.
+FUME is a web-based client intelligence portal designed for health and fitness coaches. It processes client-coach conversation transcripts using Google's Gemini API and generates structured, evidence-grounded client profiles. The system is designed to prevent AI hallucinations by enforcing strict evidence quote citations and includes a human-in-the-loop review interface to edit and approve findings.
 
 ## Features
 
-- **Multi-LLM Integration**: Supports Google Gemini (`gemini-2.5-flash`) and OpenAI (`gpt-4o-mini`) APIs.
+- **Gemini API Integration**: Powered by Google Gemini (`gemini-2.5-flash`).
 - **Weekly Health Summary**: High-level synthesis of client progress, barriers, and next actions.
 - **Structured Metric Insights**: Tracks status, AI confidence, and classification (*Confirmed Fact*, *Client Reported*, *AI Inference*, *Unavailable*) for Nutrition, Exercise, Sleep, Water, and Symptoms/Stress.
 - **Direct Evidence Grounding**: Extracts verbatim conversation quotes for every metric and risk flag.
@@ -76,12 +76,11 @@ Open your browser and navigate to: **`http://localhost:5173`**
 3. Scroll to the bottom and click **"Edit Findings"** to test the manual override form.
 
 #### Option B: Live AI Test (Requires API Key)
-1. In the **API Configuration** panel, select your provider (**Gemini API** or **OpenAI API**).
-2. Enter your API Key. (It is stored locally in your browser's `localStorage` and never sent to any backend).
-3. Click the **"Load Sample"** button under *Conversation Input* to load the pre-bundled 8-day chat transcript.
-4. Click **"Analyze"** to run the live extraction.
-5. Review the weekly summary, grounded metric insights, risk severity cards, and recommended action.
-6. Try out the **Human Review Workflow** to edit, save, approve, or reject findings.
+1. Enter your API Key in the **API Configuration** panel. (It is stored locally in your browser's `localStorage` and never sent to any backend).
+2. Click the **"Load Sample"** button under *Conversation Input* to load the pre-bundled 8-day chat transcript.
+3. Click **"Analyze"** to run the live extraction.
+4. Review the weekly summary, grounded metric insights, risk severity cards, and recommended action.
+5. Try out the **Human Review Workflow** to edit, save, approve, or reject findings.
 
 ---
 

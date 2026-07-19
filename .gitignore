@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment & Testing Variables
+.env
+test-gemini.cjs

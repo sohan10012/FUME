@@ -78,7 +78,7 @@ CRITICAL RULES:
 The model's objective is to act as a structured extractor and synthesizer of client health and behavioral data from raw chat transcripts, helping coaches quickly review client status without manual log analysis.
 
 ### 2. Output Format
-To guarantee seamless frontend parsing, the model is strictly configured to return **only valid JSON** matching the specified schema. For Gemini, this is enforced programmatically using `responseMimeType: 'application/json'`. For OpenAI, it uses `response_format: { type: 'json_object' }`. No markdown wrapping or conversational preambles are permitted.
+To guarantee seamless frontend parsing, the model is strictly configured to return **only valid JSON** matching the specified schema. For the Gemini API, this is enforced programmatically using `responseMimeType: 'application/json'`. No markdown wrapping or conversational preambles are permitted.
 
 ### 3. Evidence Grounding
 Every wellness metric (Nutrition, Exercise, Sleep, Water, Stress/Symptoms) and every `risk_flag` object must contain an `evidence` field. The model is instructed to populate this field with the **exact, verbatim quote** from the conversation transcript that supports the finding. 

@@ -66,81 +66,42 @@ CRITICAL RULES:
 
 export async function analyzeConversation(
   transcript: string,
-  apiKey: string,
-  provider: 'gemini' | 'openai'
+  apiKey: string
 ): Promise<ClientIntelligence> {
-  if (provider === 'gemini') {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: `${SYSTEM_PROMPT}\n\nConversation transcript to analyze:\n${transcript}`,
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            {
+              text: `${SYSTEM_PROMPT}\n\nConversation transcript to analyze:\n${transcript}`,
+            },
+          ],
         },
-      }),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`Gemini API Error: ${response.status} - ${errText}`);
-    }
-
-    const data = await response.json();
-    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!textResponse) {
-      throw new Error('Invalid response structure received from Gemini API.');
-    }
-
-    return parseAndValidate(textResponse);
-  } else {
-    const url = 'https://api.openai.com/v1/chat/completions';
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
+      ],
+      generationConfig: {
+        responseMimeType: 'application/json',
       },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        response_format: { type: 'json_object' },
-        messages: [
-          {
-            role: 'system',
-            content: SYSTEM_PROMPT,
-          },
-          {
-            role: 'user',
-            content: `Conversation transcript to analyze:\n${transcript}`,
-          },
-        ],
-      }),
-    });
+    }),
+  });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`OpenAI API Error: ${response.status} - ${errText}`);
-    }
-
-    const data = await response.json();
-    const textResponse = data.choices?.[0]?.message?.content;
-    if (!textResponse) {
-      throw new Error('Invalid response structure received from OpenAI API.');
-    }
-
-    return parseAndValidate(textResponse);
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Gemini API Error: ${response.status} - ${errText}`);
   }
+
+  const data = await response.json();
+  const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!textResponse) {
+    throw new Error('Invalid response structure received from Gemini API.');
+  }
+
+  return parseAndValidate(textResponse);
 }
 
 function parseAndValidate(jsonText: string): ClientIntelligence {
