@@ -1,5 +1,6 @@
 {
-  "name": "temp_init",
+  "name": "fume-client-intelligence",
+  "description": "Prototype client intelligence portal to analyze client-coach conversations and generate structured, evidence-grounded health insights.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
