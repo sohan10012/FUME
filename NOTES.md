@@ -10,7 +10,7 @@ I built a client intelligence dashboard for health and fitness coaches. The appl
 
 Key features include:
 1.  **Dashboard UI**: Clean, responsive layout showcasing Weekly Summary, Metrics, and Risk Flags.
-2.  **API Key Configuration**: Secure client-side configuration of API keys saved in browser `localStorage`.
+2.  **API Key Rotation & Fallback**: Secure environment configuration of API keys with automatic failover rotation in the service layer when hitting rate limits.
 3.  **Human-in-the-Loop Override**: Interactive fields allowing coaches to manually edit and correct the extracted information before saving and approving the weekly profile.
 4.  **Schema Parser & Guard**: A service layer that validates incoming JSON and ensures data sanity (converting incorrect structures into safe defaults).
 

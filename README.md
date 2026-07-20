@@ -76,7 +76,7 @@ Open your browser and navigate to: **`http://localhost:5173`**
 3. Scroll to the bottom and click **"Edit Findings"** to test the manual override form.
 
 #### Option B: Live AI Test (Requires API Key)
-1. Add your Gemini API key in the `.env` file at the project root as `GEMINI_KEY = your_api_key_here`.
+1. Add your Gemini API key in the `.env` file at the project root as `GEMINI_KEY = your_api_key_here`. You can optionally add `GEMINI_KEY2` and `GEMINI_KEY3` for automatic rotation fallbacks.
 2. Click the **"Load Sample"** button under *Conversation Input* to load the pre-bundled 8-day chat transcript.
 3. Click **"Analyze"** to run the live extraction.
 4. Review the weekly summary, grounded metric insights, risk severity cards, and recommended action.
@@ -86,10 +86,12 @@ Open your browser and navigate to: **`http://localhost:5173`**
 
 ## Environment Variables
 
-FUME loads the Gemini API key directly from a `.env` file in the project root:
+FUME loads the Gemini API key directly from a `.env` file in the project root. Multiple keys can be supplied for automatic rate limit fallback rotation:
 
 ```env
 GEMINI_KEY = your_gemini_api_key_here
+GEMINI_KEY2 = your_second_gemini_api_key_here
+GEMINI_KEY3 = your_third_gemini_api_key_here
 ```
 
 ## Screenshots
