@@ -44,6 +44,7 @@ export const HumanReview: React.FC<HumanReviewProps> = ({
       <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.06]">
         <button
           id="btn-approve"
+          type="button"
           onClick={() => onStatusChange('Approved')}
           className={`flex items-center gap-1.5 px-5 py-2 text-[11px] font-bold tracking-wide rounded-xl transition-all duration-200 cursor-pointer ${
             status === 'Approved'
@@ -57,6 +58,7 @@ export const HumanReview: React.FC<HumanReviewProps> = ({
 
         <button
           id="btn-edit"
+          type="button"
           onClick={onToggleEdit}
           className={`flex items-center gap-1.5 px-5 py-2 text-[11px] font-bold tracking-wide rounded-xl border transition-all duration-200 cursor-pointer ${
             isEditing
@@ -70,6 +72,7 @@ export const HumanReview: React.FC<HumanReviewProps> = ({
 
         <button
           id="btn-reject"
+          type="button"
           onClick={() => onStatusChange('Rejected')}
           className={`flex items-center gap-1.5 px-5 py-2 text-[11px] font-bold tracking-wide rounded-xl transition-all duration-200 cursor-pointer ${
             status === 'Rejected'

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { sampleConversation } from './assets/sampleConversation';
 import type { ClientIntelligence } from './types/analysis';
 import { SummaryCard } from './components/SummaryCard';
@@ -82,17 +82,71 @@ const mockData: ClientIntelligence = {
 };
 
 function App() {
-  const [conversationText, setConversationText] = useState('');
+  const [conversationText, setConversationText] = useState(() => {
+    return localStorage.getItem('fume_conversation_text') || '';
+  });
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<ClientIntelligence | null>(null);
-  const [reviewStatus, setReviewStatus] = useState<'Pending' | 'Approved' | 'Rejected'>('Pending');
-  const [isEditing, setIsEditing] = useState(false);
-  const [editableData, setEditableData] = useState<ClientIntelligence | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<ClientIntelligence | null>(() => {
+    const saved = localStorage.getItem('fume_analysis_result');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [reviewStatus, setReviewStatus] = useState<'Pending' | 'Approved' | 'Rejected'>(() => {
+    return (localStorage.getItem('fume_review_status') as any) || 'Pending';
+  });
+  const [isEditing, setIsEditing] = useState(() => {
+    return localStorage.getItem('fume_is_editing') === 'true';
+  });
+  const [editableData, setEditableData] = useState<ClientIntelligence | null>(() => {
+    const saved = localStorage.getItem('fume_editable_data');
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('fume_conversation_text', conversationText);
+  }, [conversationText]);
+
+  useEffect(() => {
+    if (analysisResult) {
+      localStorage.setItem('fume_analysis_result', JSON.stringify(analysisResult));
+    } else {
+      localStorage.removeItem('fume_analysis_result');
+    }
+  }, [analysisResult]);
+
+  useEffect(() => {
+    localStorage.setItem('fume_review_status', reviewStatus);
+  }, [reviewStatus]);
+
+  useEffect(() => {
+    localStorage.setItem('fume_is_editing', String(isEditing));
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (editableData) {
+      localStorage.setItem('fume_editable_data', JSON.stringify(editableData));
+    } else {
+      localStorage.removeItem('fume_editable_data');
+    }
+  }, [editableData]);
 
   const loadSample = () => {
     setConversationText(sampleConversation);
     setError(null);
+  };
+
+  const handleClear = () => {
+    setConversationText('');
+    setAnalysisResult(null);
+    setEditableData(null);
+    setReviewStatus('Pending');
+    setIsEditing(false);
+    setError(null);
+    localStorage.removeItem('fume_conversation_text');
+    localStorage.removeItem('fume_analysis_result');
+    localStorage.removeItem('fume_editable_data');
+    localStorage.removeItem('fume_review_status');
+    localStorage.removeItem('fume_is_editing');
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -200,6 +254,7 @@ function App() {
           </div>
           <button
             id="btn-load-demo"
+            type="button"
             onClick={loadDemoData}
             className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] text-white/50 rounded-xl text-xs font-bold tracking-wide hover:bg-white/[0.08] hover:text-white/70 transition-all duration-200 cursor-pointer"
           >
@@ -237,8 +292,9 @@ function App() {
           <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
             <button
               id="btn-clear"
-              onClick={() => { setConversationText(''); setError(null); }}
-              className="text-xs font-bold text-white/20 hover:text-white/50 transition-colors cursor-pointer"
+              type="button"
+              onClick={handleClear}
+              className="text-xs font-bold text-white/20 hover:text-white/50 transition-colors cursor-pointer text-left"
             >
               Clear
             </button>
@@ -246,6 +302,7 @@ function App() {
             <div className="flex flex-wrap items-center justify-end gap-2.5">
               <button
                 id="btn-load-sample"
+                type="button"
                 onClick={loadSample}
                 className="px-4 py-2 bg-white/[0.04] border border-white/[0.08] text-white/40 rounded-xl text-[11px] font-bold tracking-wide hover:bg-white/[0.08] hover:text-white/60 transition-all cursor-pointer"
               >
@@ -269,6 +326,7 @@ function App() {
 
               <button
                 id="btn-analyze"
+                type="button"
                 disabled={isAnalyzing || !apiKey}
                 onClick={handleAnalyze}
                 className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-[11px] font-bold tracking-wide transition-all duration-200 cursor-pointer ${
