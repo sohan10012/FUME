@@ -96,9 +96,9 @@ const mockData: ClientIntelligence = {
   ],
   coach_next_action: "Schedule a short call to adjust the daily routine around school schedules and map out simple, pre-planned meals.",
   coach_next_action_reasons: [
-    "poor sleep duration of 5-5.5 hours",
-    "high workplace stress and political pressure",
-    "nutrition inconsistency and acidity/bloating symptoms"
+    "Poor sleep duration of 5-5.5 hours",
+    "High workplace stress and political pressure",
+    "Nutrition inconsistency and acidity/bloating symptoms"
   ]
 };
 
@@ -656,7 +656,7 @@ function App() {
                           {analysisResult.coach_next_action_reasons.map((r, i) => (
                             <li key={i} className="flex items-start gap-2">
                               <span className="w-1 h-1 rounded-full bg-emerald-400/60 mt-1.5 shrink-0" />
-                              <span>{r}</span>
+                              <span>{r.charAt(0).toUpperCase() + r.slice(1)}</span>
                             </li>
                           ))}
                         </ul>
