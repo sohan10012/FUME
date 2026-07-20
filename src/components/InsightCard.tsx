@@ -18,9 +18,9 @@ const iconMap: Record<string, React.ReactNode> = {
 export const InsightCard: React.FC<InsightCardProps> = ({ title, insight }) => {
   const icon = iconMap[title.toLowerCase()] || <Activity size={18} />;
 
-  const confidenceColor = insight.confidence >= 80
+  const confidenceColor = insight.confidence >= 90
     ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10'
-    : insight.confidence >= 50
+    : insight.confidence >= 75
     ? 'text-amber-400 border-amber-500/20 bg-amber-500/10'
     : 'text-red-400 border-red-500/20 bg-red-500/10';
 
@@ -32,6 +32,31 @@ export const InsightCard: React.FC<InsightCardProps> = ({ title, insight }) => {
       : insight.classification === 'AI Inference'
       ? 'text-purple-400 border-purple-500/20 bg-purple-500/10'
       : 'text-white/30 border-white/10 bg-white/5';
+
+  const renderEvidence = (evidenceText: string) => {
+    if (!evidenceText || evidenceText.trim() === 'Unavailable') {
+      return <span className="text-white/20 italic">No evidence cited.</span>;
+    }
+
+    const lines = evidenceText
+      .split(/[\n•]/)
+      .map(l => l.trim())
+      .filter(Boolean);
+
+    if (lines.length <= 1) {
+      return <p className="italic text-white/40 leading-relaxed">&ldquo;{evidenceText.replace(/^•\s*/, '')}&rdquo;</p>;
+    }
+
+    return (
+      <ul className="list-disc pl-4 space-y-1 text-white/40 leading-relaxed">
+        {lines.map((line, idx) => (
+          <li key={idx} className="text-[11px] font-sans">
+            {line}
+          </li>
+        ))}
+      </ul>
+    );
+  };
 
   return (
     <div className="glass-card glass-card-hover p-5 flex flex-col justify-between space-y-4 transition-all duration-200">
@@ -95,14 +120,16 @@ export const InsightCard: React.FC<InsightCardProps> = ({ title, insight }) => {
       </div>
 
       {/* Evidence */}
-      {insight.evidence ? (
-        <div className="evidence-box p-3 text-[11px]">
-          <span className="block text-[9px] font-bold text-white/20 uppercase tracking-[0.2em] mb-1.5">Evidence</span>
-          <p className="italic text-white/40 leading-relaxed">&ldquo;{insight.evidence}&rdquo;</p>
-        </div>
-      ) : (
-        <div className="evidence-box p-3 text-[11px] text-white/20 italic">
-          No evidence cited.
+      <div className="evidence-box p-3 text-[11px] space-y-1.5">
+        <span className="block text-[9px] font-bold text-white/20 uppercase tracking-[0.2em]">Evidence</span>
+        {renderEvidence(insight.evidence)}
+      </div>
+
+      {/* Explainability Section */}
+      {insight.reason && insight.reason !== 'Unavailable' && (
+        <div className="border-t border-white/[0.04] pt-2.5">
+          <span className="block text-[9px] font-bold text-white/20 uppercase tracking-[0.2em] mb-1">Explainability / Why?</span>
+          <p className="text-[11px] text-white/40 leading-relaxed font-sans">{insight.reason}</p>
         </div>
       )}
     </div>

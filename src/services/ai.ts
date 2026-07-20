@@ -24,34 +24,39 @@ Analyze the provided conversation transcript and output a JSON object matching t
   "nutrition": {
     "status": "Brief status description, or 'Unavailable'",
     "classification": "Confirmed Fact | Client Reported | AI Inference | Unavailable",
-    "confidence": 0-100,
-    "evidence": "Exact quoted sentence(s) from conversation, or 'Unavailable'"
+    "confidence": 0, 95, 90, 75,
+    "evidence": "Quoted sentence(s) from conversation formatted with bullet points starting with '• Day X: ', or 'Unavailable'",
+    "reason": "Clear explanation of why this classification and status were chosen."
   },
   "exercise": {
     "status": "Brief status/description, or 'Unavailable'",
     "steps": "Steps count/description, or 'Unavailable'",
     "classification": "Confirmed Fact | Client Reported | AI Inference | Unavailable",
-    "confidence": 0-100,
-    "evidence": "Exact quoted sentence(s) from conversation, or 'Unavailable'"
+    "confidence": 0, 95, 90, 75,
+    "evidence": "Quoted sentence(s) from conversation formatted with bullet points starting with '• Day X: ', or 'Unavailable'",
+    "reason": "Clear explanation of why this classification and status were chosen."
   },
   "sleep": {
     "quality": "Brief quality description, or 'Unavailable'",
     "classification": "Confirmed Fact | Client Reported | AI Inference | Unavailable",
-    "confidence": 0-100,
-    "evidence": "Exact quoted sentence(s) from conversation, or 'Unavailable'"
+    "confidence": 0, 95, 90, 75,
+    "evidence": "Quoted sentence(s) from conversation formatted with bullet points starting with '• Day X: ', or 'Unavailable'",
+    "reason": "Clear explanation of why this classification and status were chosen."
   },
   "water": {
     "amount": "Brief description of water intake, or 'Unavailable'",
     "classification": "Confirmed Fact | Client Reported | AI Inference | Unavailable",
-    "confidence": 0-100,
-    "evidence": "Exact quoted sentence(s) from conversation, or 'Unavailable'"
+    "confidence": 0, 95, 90, 75,
+    "evidence": "Quoted sentence(s) from conversation formatted with bullet points starting with '• Day X: ', or 'Unavailable'",
+    "reason": "Clear explanation of why this classification and status were chosen."
   },
   "stress": {
     "symptoms": "Brief description of symptoms, or 'Unavailable'",
     "stress": "Brief description of stress level, or 'Unavailable'",
     "classification": "Confirmed Fact | Client Reported | AI Inference | Unavailable",
-    "confidence": 0-100,
-    "evidence": "Exact quoted sentence(s) from conversation, or 'Unavailable'"
+    "confidence": 0, 95, 90, 75,
+    "evidence": "Quoted sentence(s) from conversation formatted with bullet points starting with '• Day X: ', or 'Unavailable'",
+    "reason": "Clear explanation of why this classification and status were chosen."
   },
   "engagement": {
     "level": "High | Medium | Low | Unavailable",
@@ -63,24 +68,42 @@ Analyze the provided conversation transcript and output a JSON object matching t
     {
       "title": "Title of risk (e.g. 'Poor Sleep', 'Stress', 'Bloating', 'Acidity', etc.)",
       "severity": "High | Medium | Low",
-      "evidence": "Exact quoted sentence(s) from conversation"
+      "classification": "Confirmed Fact | Client Reported | AI Inference | Unavailable",
+      "evidence": "Exact quoted sentence(s) from conversation formatted with bullet points starting with '• Day X: ', or 'Unavailable'",
+      "explanation": "Clear reason explaining why this is classified as a risk."
     }
   ],
-  "coach_next_action": "A single, specific, recommended next action for the coach to take."
+  "coach_next_action": "A single, specific, recommended next action for the coach to take.",
+  "coach_next_action_reasons": ["List of brief supporting reasons explaining why this action is recommended (e.g., 'poor sleep', 'work stress')"]
 }
+
+CLASSIFICATION RULES:
+1. Confirmed Fact: Use ONLY when information is objectively logged/recorded or explicitly verified (e.g., steps logged, water logging specific values like '3.5 litres', '4 litres', '8000 steps', sleep duration confirmed '5 hours', weight '83 kg').
+2. Client Reported: Use when the client directly states how they feel or what they did without objective logging (e.g., 'feeling stressed', 'feeling low', 'acidity', 'bloating', 'did not get time', 'forgot ACV').
+3. AI Inference: Use ONLY when the AI derives a conclusion/trend not explicitly stated by the client (e.g., 'risk of burnout', 'nutrition inconsistency', 'meal planning difficulty', 'sleep pattern indicates fatigue', 'improving adherence').
+4. Unavailable: Use whenever information is completely absent (e.g., Blood Pressure, Calories, Heart Rate, Medication, Lab Reports). Always return 'Unavailable' for these fields; never estimate or guess them.
+
+CONFIDENCE RULES:
+- 95: Use if there are multiple explicit mentions of the data point in the transcript.
+- 90: Use if there is exactly one explicit mention of the data point in the transcript.
+- 75: Use for any AI inference.
+- 0: Use if the information is Unavailable.
+Do not randomize or use other numbers. Follow these logic rules strictly.
+
+EVIDENCE RULES:
+- Always extract evidence as exact quoted sentences from the transcript.
+- Format multiple quotes as a bulleted list separated by newlines, with each quote prefixed by a bullet point ('• Day X: ...' or '• ...' if Day is unknown).
+  Example:
+  • Day 1: "Slept only around 5 hours last night."
+  • Day 7: "Sleep around 5.5 hours."
 
 CRITICAL RULES:
 1. NEVER guess, assume, or fabricate any data.
 2. If any piece of information is not mentioned or cannot be inferred from the conversation, set the fields to 'Unavailable' or appropriate defaults, and set confidence to 0.
-3. Every insight must include:
-   - confidence: an integer between 0 and 100.
-   - classification: exactly one of: 'Confirmed Fact' (verified data), 'Client Reported' (stated directly by client), 'AI Inference' (deduced from conversation), or 'Unavailable'.
-   - evidence: exact quoted sentence(s) from the conversation. If no direct quote exists, use 'Unavailable'.
+3. Every insight must include the 'reason' field explaining the grounding.
 4. Do NOT invent barriers, actions, or risks. Only list what is explicitly supported by the conversation.
-5. Risk flags must cover issues like Poor Sleep, Stress, Bloating, Acidity if mentioned in the transcript. Include the direct evidence for each flag.
-6. Calibrate confidence honestly: 'Confirmed Fact' should generally sit at 85-100, 'Client Reported' at 60-90 depending on specificity, and 'AI Inference' at 30-65 depending on how strongly the transcript supports the inference. Do not default to round numbers like 50 or 100 unless genuinely warranted.
-7. Prefer the most recent and most specific statements in the transcript when a client mentions the same topic more than once; note any change or trend across the conversation in the relevant "status"/"summary" fields where relevant.
-8. The output must be valid JSON and nothing else. No markdown backticks, no commentary, no trailing text before or after the JSON object.`;
+5. Risk flags must cover issues like Poor Sleep, Stress, Bloating, Acidity if mentioned in the transcript. Include the direct evidence, severity, classification, and explanation for each flag.
+6. The output must be valid JSON and nothing else. No markdown backticks, no commentary, no trailing text before or after the JSON object.`;
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -231,7 +254,7 @@ async function callGemini(transcript: string, apiKey: string): Promise<any> {
         ],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.2,
+          temperature: 0.1,
         },
       }),
       signal: controller.signal,
@@ -302,6 +325,10 @@ function parseAndValidate(jsonText: string): ClientIntelligence {
       ? safeMetric.evidence
       : 'Unavailable';
 
+    safeMetric.reason = typeof safeMetric.reason === 'string' && safeMetric.reason.trim()
+      ? safeMetric.reason
+      : 'Unavailable';
+
     for (const field of extraStringFields) {
       if (typeof safeMetric[field] !== 'string' || !safeMetric[field].trim()) {
         safeMetric[field] = 'Unavailable';
@@ -313,6 +340,7 @@ function parseAndValidate(jsonText: string): ClientIntelligence {
     if (safeMetric.classification === 'Unavailable') {
       safeMetric.confidence = 0;
       safeMetric.evidence = 'Unavailable';
+      safeMetric.reason = 'Unavailable';
     }
 
     return safeMetric;
@@ -350,7 +378,9 @@ function parseAndValidate(jsonText: string): ClientIntelligence {
       .map((flag: any) => ({
         title: typeof flag.title === 'string' && flag.title.trim() ? flag.title : 'Risk',
         severity: VALID_SEVERITIES.includes(flag.severity) ? flag.severity : 'Medium',
+        classification: VALID_CLASSIFICATIONS.includes(flag.classification) ? flag.classification : 'AI Inference',
         evidence: typeof flag.evidence === 'string' && flag.evidence.trim() ? flag.evidence : 'Unavailable',
+        explanation: typeof flag.explanation === 'string' && flag.explanation.trim() ? flag.explanation : 'Unavailable',
       }))
     : [];
 
@@ -358,6 +388,10 @@ function parseAndValidate(jsonText: string): ClientIntelligence {
     typeof parsed.coach_next_action === 'string' && parsed.coach_next_action.trim()
       ? parsed.coach_next_action
       : 'Unavailable';
+
+  parsed.coach_next_action_reasons = Array.isArray(parsed.coach_next_action_reasons)
+    ? parsed.coach_next_action_reasons.filter((item: unknown): item is string => typeof item === 'string' && item.trim().length > 0)
+    : [];
 
   return parsed as ClientIntelligence;
 }

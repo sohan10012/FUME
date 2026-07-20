@@ -10,6 +10,7 @@ export interface MetricInsight {
   classification: ClassificationType;
   confidence: number;
   evidence: string;
+  reason?: string; // Explainability field
 }
 
 export interface EngagementInsight {
@@ -20,7 +21,9 @@ export interface EngagementInsight {
 export interface RiskFlag {
   title: string;
   severity: 'High' | 'Medium' | 'Low';
+  classification: ClassificationType;
   evidence: string;
+  explanation: string; // Detail explaining the risk
 }
 
 export interface ClientIntelligence {
@@ -35,4 +38,5 @@ export interface ClientIntelligence {
   pending_actions: string[];
   risk_flags: RiskFlag[];
   coach_next_action: string;
+  coach_next_action_reasons: string[]; // Reasoning for product thinking
 }

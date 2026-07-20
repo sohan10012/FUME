@@ -27,34 +27,39 @@ const mockData: ClientIntelligence = {
   nutrition: {
     status: "Irregular meals, low protein intake, skipping meals occasionally.",
     classification: "Client Reported",
-    confidence: 90,
-    evidence: "Did not eat much in the evening. Just a small piece of paneer (Day 2). Lunch was kadhi with soya (Day 1). Protein was missing (Day 6)."
+    confidence: 95,
+    evidence: "• Day 1: \"Lunch was kadhi with soya.\"\n• Day 2: \"Did not eat much in the evening. Just a small piece of paneer.\"\n• Day 6: \"Protein was missing.\"",
+    reason: "Classified as Client Reported because meal descriptions and missing protein details are verbally self-reported by the client in chat transcripts."
   },
   exercise: {
     status: "Walking and stretching, light exercise.",
     steps: "4,500 to 8,000 steps per day",
     classification: "Confirmed Fact",
     confidence: 95,
-    evidence: "Steps around 8,000, Exercise only walking (Day 3). Did 20 minutes stretching and running (Day 5)."
+    evidence: "• Day 3: \"Steps around 8,000, Exercise only walking.\"\n• Day 5: \"Did 20 minutes stretching and running.\"",
+    reason: "Classified as Confirmed Fact because step counts and running durations represent objective verified logs reported by the client."
   },
   sleep: {
     quality: "Poor sleep initially (5 hours), improving to 8 hours on Day 8.",
     classification: "Client Reported",
     confidence: 95,
-    evidence: "Slept only around 5 hours last night (Day 1). Sleep around 5.5 hours (Day 7). Slept better last night, around 8 hours (Day 8)."
+    evidence: "• Day 1: \"Slept only around 5 hours last night.\"\n• Day 7: \"Sleep around 5.5 hours.\"\n• Day 8: \"Slept better last night, around 8 hours.\"",
+    reason: "Classified as Client Reported because sleep durations are subjective self-stated metrics by the client rather than direct device sync logs."
   },
   water: {
     amount: "3.5 to 4 Litres per day.",
-    classification: "Client Reported",
-    confidence: 90,
-    evidence: "Water 4 litres (Day 3). Water around 3.5 litres (Day 8)."
+    classification: "Confirmed Fact",
+    confidence: 95,
+    evidence: "• Day 3: \"Water 4 litres.\"\n• Day 8: \"Water around 3.5 litres.\"",
+    reason: "Classified as Confirmed Fact because the water logging quantities represent objective verified records."
   },
   stress: {
     symptoms: "Acidity, bloating, severe exhaustion leading to micro-sleep.",
     stress: "High office pressure and political stress at work.",
     classification: "Client Reported",
     confidence: 95,
-    evidence: "Still having acidity and bloating (Day 2). There was a stressful situation at work... office pressure and politics (Day 7)."
+    evidence: "• Day 2: \"Still having acidity and bloating.\"\n• Day 7: \"There was a stressful situation at work... office pressure and politics.\"",
+    reason: "Classified as Client Reported because physical symptoms and work political stress are subjective experiences verbally stated by the client."
   },
   engagement: {
     level: "High",
@@ -66,23 +71,35 @@ const mockData: ClientIntelligence = {
     "Lack of habit in taking Apple Cider Vinegar (ACV) consistently."
   ],
   pending_actions: [
-    "Stock vegetables for salads.",
-    "Set reminders for Apple Cider Vinegar (ACV) around meal timings.",
-    "Implement simple, consistent meal structures for school days."
+    "Improve sleep consistency",
+    "Continue hydration tracking",
+    "Increase breakfast protein",
+    "Continue ACV habit",
+    "Monitor bloating",
+    "Review stress next week"
   ],
   risk_flags: [
     {
       title: "Workplace Exhaustion & Micro-sleep",
       severity: "High",
-      evidence: "During a meeting today I was so tired that my head went down on the table and I actually slept for a few seconds."
+      classification: "Client Reported",
+      evidence: "• Day 7: \"During a meeting today I was so tired that my head went down on the table and I actually slept for a few seconds.\"",
+      explanation: "Severe sleep deprivation (5-5.5 hours) combined with high stress at work led to a micro-sleep event during a meeting, representing a high physical safety risk."
     },
     {
       title: "Chronic Acidity & Bloating",
       severity: "Medium",
-      evidence: "Feeling some acidity since morning (Day 1). Still having acidity and bloating (Day 2). Bloating is back (Day 6)."
+      classification: "Client Reported",
+      evidence: "• Day 1: \"Feeling some acidity since morning.\"\n• Day 2: \"Still having acidity and bloating.\"\n• Day 6: \"Bloating is back.\"",
+      explanation: "Recurring physical digestive distress (acidity and bloating) linked directly to late nights, irregular school meal timings, and mental fatigue."
     }
   ],
-  coach_next_action: "Schedule a short call to adjust the daily routine around school schedules and map out simple, pre-planned meals."
+  coach_next_action: "Schedule a short call to adjust the daily routine around school schedules and map out simple, pre-planned meals.",
+  coach_next_action_reasons: [
+    "poor sleep duration of 5-5.5 hours",
+    "high workplace stress and political pressure",
+    "nutrition inconsistency and acidity/bloating symptoms"
+  ]
 };
 
 function App() {
@@ -333,11 +350,10 @@ function App() {
                 type="button"
                 disabled={isAnalyzing || apiKeys.length === 0}
                 onClick={handleAnalyze}
-                className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-[11px] font-bold tracking-wide transition-all duration-200 cursor-pointer ${
-                  isAnalyzing || apiKeys.length === 0
+                className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-[11px] font-bold tracking-wide transition-all duration-200 cursor-pointer ${isAnalyzing || apiKeys.length === 0
                     ? 'bg-white/[0.04] border border-white/[0.06] text-white/15 cursor-not-allowed'
                     : 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-500 hover:shadow-blue-500/30 glow-blue'
-                }`}
+                  }`}
               >
                 {isAnalyzing ? (
                   <>
@@ -419,6 +435,16 @@ function App() {
                     />
                   </div>
 
+                  <div>
+                    <label className={labelClass}>Recommendation Reasons (comma separated)</label>
+                    <input
+                      type="text"
+                      value={(editableData.coach_next_action_reasons || []).join(', ')}
+                      onChange={(e) => handleFieldChange('coach_next_action_reasons', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                      className={inputClass}
+                    />
+                  </div>
+
                   {/* Metrics Edit */}
                   <div className="border-t border-white/[0.06] pt-5 space-y-4">
                     <span className={labelClass}>Metric Insights</span>
@@ -479,9 +505,15 @@ function App() {
                             <input type="number" value={editableData[metric].confidence} onChange={(e) => handleNestedFieldChange(metric, 'confidence', parseInt(e.target.value) || 0)} className={inputClass} />
                           </div>
                         </div>
-                        <div>
-                          <label className={labelClass}>Evidence</label>
-                          <textarea value={editableData[metric].evidence} onChange={(e) => handleNestedFieldChange(metric, 'evidence', e.target.value)} className={`${inputClass} font-mono resize-none`} rows={2} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className={labelClass}>Evidence</label>
+                            <textarea value={editableData[metric].evidence} onChange={(e) => handleNestedFieldChange(metric, 'evidence', e.target.value)} className={`${inputClass} font-mono resize-none`} rows={2} />
+                          </div>
+                          <div>
+                            <label className={labelClass}>Explainability Reason</label>
+                            <textarea value={editableData[metric].reason || ''} onChange={(e) => handleNestedFieldChange(metric, 'reason', e.target.value)} className={`${inputClass} resize-none`} rows={2} />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -508,7 +540,7 @@ function App() {
                     <span className={labelClass}>Risk Flags</span>
                     {editableData.risk_flags.map((risk, index) => (
                       <div key={index} className="bg-white/[0.03] p-3.5 rounded-xl border border-white/[0.06] space-y-2">
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-3 gap-2">
                           <div>
                             <label className={labelClass}>Title</label>
                             <input type="text" value={risk.title} onChange={(e) => handleRiskChange(index, 'title', e.target.value)} className={inputClass} />
@@ -521,10 +553,23 @@ function App() {
                               <option value="Low">Low</option>
                             </select>
                           </div>
+                          <div>
+                            <label className={labelClass}>Classification</label>
+                            <select value={risk.classification || 'AI Inference'} onChange={(e) => handleRiskChange(index, 'classification', e.target.value)} className={selectClass}>
+                              <option value="Confirmed Fact">Confirmed Fact</option>
+                              <option value="Client Reported">Client Reported</option>
+                              <option value="AI Inference">AI Inference</option>
+                              <option value="Unavailable">Unavailable</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div>
+                          <label className={labelClass}>Explanation / Reason</label>
+                          <textarea value={risk.explanation || ''} onChange={(e) => handleRiskChange(index, 'explanation', e.target.value)} className={`${inputClass} resize-none`} rows={2} />
                         </div>
                         <div>
                           <label className={labelClass}>Evidence</label>
-                          <textarea value={risk.evidence} onChange={(e) => handleRiskChange(index, 'evidence', e.target.value)} className={`${inputClass} resize-none`} rows={1} />
+                          <textarea value={risk.evidence} onChange={(e) => handleRiskChange(index, 'evidence', e.target.value)} className={`${inputClass} resize-none`} rows={2} />
                         </div>
                       </div>
                     ))}
@@ -602,7 +647,22 @@ function App() {
                     <div className="w-1 h-5 bg-emerald-500 rounded-full"></div>
                     <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Coach Recommendation</h3>
                   </div>
-                  <p className="text-[15px] text-white/70 leading-relaxed">{analysisResult.coach_next_action}</p>
+                  <div className="space-y-3">
+                    <p className="text-[15px] text-white/95 leading-relaxed font-medium">{analysisResult.coach_next_action}</p>
+                    {analysisResult.coach_next_action_reasons && analysisResult.coach_next_action_reasons.length > 0 && (
+                      <div className="border-t border-white/[0.06] pt-3">
+                        <span className="block text-[10px] font-semibold text-white/20 uppercase tracking-[0.15em] mb-2">Recommended because:</span>
+                        <ul className="list-none pl-0 space-y-1.5 text-white/50 text-[12px]">
+                          {analysisResult.coach_next_action_reasons.map((r, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="w-1 h-1 rounded-full bg-emerald-400/60 mt-1.5 shrink-0" />
+                              <span>{r}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </>
             )}
@@ -620,7 +680,7 @@ function App() {
         {/* Footer */}
         <footer className="pt-8 pb-4 border-t border-white/[0.04] text-center">
           <p className="text-[11px] text-white/15 tracking-wide">
-            FUME Client Intelligence · GenAI Product Intern Assignment
+            Sohan10012
           </p>
         </footer>
       </div>
