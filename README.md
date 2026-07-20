@@ -76,7 +76,7 @@ Open your browser and navigate to: **`http://localhost:5173`**
 3. Scroll to the bottom and click **"Edit Findings"** to test the manual override form.
 
 #### Option B: Live AI Test (Requires API Key)
-1. Enter your API Key in the **API Configuration** panel. (It is stored locally in your browser's `localStorage` and never sent to any backend).
+1. Add your Gemini API key in the `.env` file at the project root as `GEMINI_KEY = your_api_key_here`.
 2. Click the **"Load Sample"** button under *Conversation Input* to load the pre-bundled 8-day chat transcript.
 3. Click **"Analyze"** to run the live extraction.
 4. Review the weekly summary, grounded metric insights, risk severity cards, and recommended action.
@@ -86,14 +86,18 @@ Open your browser and navigate to: **`http://localhost:5173`**
 
 ## Environment Variables
 
-This application is fully client-side and does not require any `.env` files. All API keys are configured directly in the web UI under the **API Configuration** panel and are saved securely in your browser's `localStorage` for future sessions.
+FUME loads the Gemini API key directly from a `.env` file in the project root:
+
+```env
+GEMINI_KEY = your_gemini_api_key_here
+```
 
 ## Screenshots
 
 *Placeholders for screenshots of the dashboard interface:*
 
 1. **Dashboard Overview**: `[Insert screenshot of generated Client Intelligence dashboard]`
-2. **API Configuration & Inputs**: `[Insert screenshot of API setup card, provider select, and transcript input]`
+2. **Conversation Input**: `[Insert screenshot of transcript input textarea and control buttons]`
 3. **Edit Findings Mode**: `[Insert screenshot of edit form where coaches can override values before approval]`
 
 ## Future Improvements

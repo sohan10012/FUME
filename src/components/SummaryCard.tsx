@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ClientIntelligence } from '../types/analysis';
+import { UserCheck } from 'lucide-react';
 
 interface SummaryCardProps {
   data: ClientIntelligence;
@@ -7,29 +8,35 @@ interface SummaryCardProps {
 
 export const SummaryCard: React.FC<SummaryCardProps> = ({ data }) => {
   return (
-    <div className="bg-white border border-slate-200 p-6 rounded-md shadow-sm space-y-4">
+    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 mb-2">Weekly Summary</h2>
-        <p className="text-slate-700 leading-relaxed">{data.weekly_summary}</p>
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-2">Weekly Summary</h3>
+        <p className="text-slate-700 leading-relaxed text-base">{data.weekly_summary}</p>
       </div>
-      <div className="border-t border-slate-100 pt-4">
-        <h3 className="text-sm font-medium text-slate-500 mb-1">Engagement Level</h3>
-        <div className="flex items-center space-x-2">
-          <span className={`inline-block px-2.5 py-0.5 rounded text-xs font-semibold ${
-            data.engagement.level === 'High' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-            data.engagement.level === 'Medium' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
-            data.engagement.level === 'Low' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
-            'bg-slate-50 text-slate-700 border border-slate-200'
-          }`}>
-            {data.engagement.level}
-          </span>
-        </div>
-        {data.engagement.evidence && (
-          <div className="mt-2 text-xs text-slate-500 italic bg-slate-50 p-2 rounded">
-            &ldquo;{data.engagement.evidence}&rdquo;
+      
+      {data.engagement && (
+        <div className="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center space-x-2 text-slate-600">
+            <UserCheck size={18} className="text-blue-500" />
+            <span className="text-sm font-medium">Engagement Level</span>
           </div>
-        )}
-      </div>
+          <div className="flex items-center space-x-2">
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+              data.engagement.level === 'High' ? 'bg-green-50 text-green-700 border-green-200' :
+              data.engagement.level === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+              data.engagement.level === 'Low' ? 'bg-red-50 text-red-700 border-red-200' :
+              'bg-slate-50 text-slate-600 border-slate-200'
+            }`}>
+              {data.engagement.level}
+            </span>
+            {data.engagement.evidence && (
+              <span className="text-xs text-slate-500 italic max-w-md truncate" title={data.engagement.evidence}>
+                &ldquo;{data.engagement.evidence}&rdquo;
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
