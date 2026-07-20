@@ -122,34 +122,57 @@ export class AnalysisValidationError extends Error {
 
 export async function analyzeConversation(
   transcript: string,
-  apiKey: string
+  apiKeys: string | string[]
 ): Promise<ClientIntelligence> {
-  if (!apiKey || !apiKey.trim()) {
+  const keys = Array.isArray(apiKeys)
+    ? apiKeys.map(k => k.trim()).filter(Boolean)
+    : [apiKeys.trim()].filter(Boolean);
+
+  if (keys.length === 0) {
     throw new GeminiApiError('Missing Gemini API key.');
   }
   if (!transcript || !transcript.trim()) {
     throw new GeminiApiError('Cannot analyze an empty conversation transcript.');
   }
 
-  const data = await callGeminiWithRetry(transcript, apiKey);
+  let lastError: unknown;
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    try {
+      const data = await callGeminiWithRetry(transcript, key);
 
-  const blockReason = data?.promptFeedback?.blockReason;
-  if (blockReason) {
-    throw new GeminiApiError(`Gemini blocked the request: ${blockReason}`);
+      const blockReason = data?.promptFeedback?.blockReason;
+      if (blockReason) {
+        throw new GeminiApiError(`Gemini blocked the request: ${blockReason}`);
+      }
+
+      const candidate = data?.candidates?.[0];
+      const finishReason = candidate?.finishReason;
+      if (finishReason && finishReason !== 'STOP' && finishReason !== 'MAX_TOKENS') {
+        throw new GeminiApiError(`Gemini returned an unusable response (finishReason: ${finishReason}).`);
+      }
+
+      const textResponse = candidate?.content?.parts?.[0]?.text;
+      if (!textResponse) {
+        throw new GeminiApiError('Invalid response structure received from Gemini API.');
+      }
+
+      return parseAndValidate(textResponse);
+    } catch (error) {
+      lastError = error;
+      const isRateLimitOrTransient =
+        error instanceof GeminiApiError &&
+        (error.status === 429 || error.status === 408 || !error.status || error.status >= 500);
+
+      if (isRateLimitOrTransient && i < keys.length - 1) {
+        console.warn(`API key ${i + 1} failed with status ${error.status || 'unknown'}. Retrying with key ${i + 2}...`);
+        continue;
+      }
+      throw error;
+    }
   }
 
-  const candidate = data?.candidates?.[0];
-  const finishReason = candidate?.finishReason;
-  if (finishReason && finishReason !== 'STOP' && finishReason !== 'MAX_TOKENS') {
-    throw new GeminiApiError(`Gemini returned an unusable response (finishReason: ${finishReason}).`);
-  }
-
-  const textResponse = candidate?.content?.parts?.[0]?.text;
-  if (!textResponse) {
-    throw new GeminiApiError('Invalid response structure received from Gemini API.');
-  }
-
-  return parseAndValidate(textResponse);
+  throw lastError instanceof Error ? lastError : new GeminiApiError('All API keys failed.');
 }
 
 // ---------------------------------------------------------------------------

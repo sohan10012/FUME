@@ -16,7 +16,11 @@ import {
   ListChecks
 } from 'lucide-react';
 
-const apiKey = (process.env as any).GEMINI_KEY || '';
+const apiKeys = [
+  (process.env as any).GEMINI_KEY || '',
+  (process.env as any).GEMINI_KEY2 || '',
+  (process.env as any).GEMINI_KEY3 || ''
+].filter(Boolean);
 
 const mockData: ClientIntelligence = {
   weekly_summary: "The client experienced a hectic and stressful week due to school reopening and office pressures. They suffered from persistent acidity and bloating, linked to irregular meals, late nights, and high stress. However, by the end of the week (Day 8), the client's energy levels improved significantly after achieving 8 hours of sleep and completing 30 minutes of exercise.",
@@ -167,7 +171,7 @@ function App() {
       setError('Please provide a conversation to analyze.');
       return;
     }
-    if (!apiKey.trim()) {
+    if (apiKeys.length === 0) {
       setError('Gemini API key is missing. Add GEMINI_KEY to your .env file.');
       return;
     }
@@ -177,7 +181,7 @@ function App() {
     setEditableData(null);
     setReviewStatus('Pending');
     try {
-      const result = await analyzeConversation(conversationText, apiKey);
+      const result = await analyzeConversation(conversationText, apiKeys);
       setAnalysisResult(result);
       setEditableData(JSON.parse(JSON.stringify(result)));
     } catch (err: any) {
@@ -264,7 +268,7 @@ function App() {
         </header>
 
         {/* ─── API Key Warning ─── */}
-        {!apiKey && (
+        {apiKeys.length === 0 && (
           <div className="flex items-start gap-3 p-4 bg-red-500/[0.06] border border-red-500/15 rounded-xl text-red-400 text-sm">
             <AlertTriangle className="shrink-0 mt-0.5" size={16} />
             <span className="text-[13px]">
@@ -327,10 +331,10 @@ function App() {
               <button
                 id="btn-analyze"
                 type="button"
-                disabled={isAnalyzing || !apiKey}
+                disabled={isAnalyzing || apiKeys.length === 0}
                 onClick={handleAnalyze}
                 className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-[11px] font-bold tracking-wide transition-all duration-200 cursor-pointer ${
-                  isAnalyzing || !apiKey
+                  isAnalyzing || apiKeys.length === 0
                     ? 'bg-white/[0.04] border border-white/[0.06] text-white/15 cursor-not-allowed'
                     : 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-500 hover:shadow-blue-500/30 glow-blue'
                 }`}
