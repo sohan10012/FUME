@@ -6,12 +6,14 @@ import { InsightCard } from './components/InsightCard';
 import { RiskCard } from './components/RiskCard';
 import { HumanReview } from './components/HumanReview';
 import { analyzeConversation } from './services/ai';
-import { 
-  Upload, 
-  Play, 
-  AlertTriangle, 
-  Loader2, 
-  RefreshCw 
+import {
+  Upload,
+  Play,
+  AlertTriangle,
+  Loader2,
+  RefreshCw,
+  Zap,
+  ListChecks
 } from 'lucide-react';
 
 const apiKey = (process.env as any).GEMINI_KEY || '';
@@ -96,16 +98,13 @@ function App() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
       setConversationText(text);
       setError(null);
     };
-    reader.onerror = () => {
-      setError('Failed to read the file.');
-    };
+    reader.onerror = () => setError('Failed to read the file.');
     reader.readAsText(file);
   };
 
@@ -115,16 +114,14 @@ function App() {
       return;
     }
     if (!apiKey.trim()) {
-      setError('Gemini API key is missing. Please add it to your .env file as GEMINI_KEY.');
+      setError('Gemini API key is missing. Add GEMINI_KEY to your .env file.');
       return;
     }
-
     setIsAnalyzing(true);
     setError(null);
     setAnalysisResult(null);
     setEditableData(null);
     setReviewStatus('Pending');
-
     try {
       const result = await analyzeConversation(conversationText, apiKey);
       setAnalysisResult(result);
@@ -145,22 +142,13 @@ function App() {
 
   const handleFieldChange = (field: keyof ClientIntelligence, value: any) => {
     if (!editableData) return;
-    setEditableData({
-      ...editableData,
-      [field]: value
-    });
+    setEditableData({ ...editableData, [field]: value });
   };
 
   const handleNestedFieldChange = (parentField: keyof ClientIntelligence, childField: string, value: any) => {
     if (!editableData) return;
     const parentObj = editableData[parentField] as any;
-    setEditableData({
-      ...editableData,
-      [parentField]: {
-        ...parentObj,
-        [childField]: value
-      }
-    });
+    setEditableData({ ...editableData, [parentField]: { ...parentObj, [childField]: value } });
   };
 
   const handleBarrierChange = (index: number, value: string) => {
@@ -180,10 +168,7 @@ function App() {
   const handleRiskChange = (index: number, field: string, value: string) => {
     if (!editableData) return;
     const updated = [...editableData.risk_flags];
-    updated[index] = {
-      ...updated[index],
-      [field]: value
-    };
+    updated[index] = { ...updated[index], [field]: value };
     handleFieldChange('risk_flags', updated);
   };
 
@@ -194,46 +179,51 @@ function App() {
     setError(null);
   };
 
+  // --- Shared form field styles ---
+  const inputClass = "w-full p-2.5 bg-white/[0.04] border border-white/[0.08] rounded-xl text-[13px] text-white/80 placeholder-white/20 focus:outline-none focus:border-blue-500/40 focus:bg-white/[0.06] transition-colors";
+  const selectClass = "w-full p-2.5 bg-white/[0.04] border border-white/[0.08] rounded-xl text-[13px] text-white/80 focus:outline-none focus:border-blue-500/40 transition-colors";
+  const labelClass = "block text-[10px] font-semibold text-white/20 uppercase tracking-[0.15em] mb-1.5";
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 antialiased font-sans py-12 px-4 sm:px-6">
-      <div className="max-w-[1100px] mx-auto space-y-8">
-        
-        {/* Header */}
-        <header className="border-b border-slate-200 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="min-h-screen bg-black text-white py-10 px-4 sm:px-6">
+      <div className="max-w-[1140px] mx-auto space-y-8">
+
+        {/* ─── Header ─── */}
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-white/[0.06]">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-              FUME Client Intelligence
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              FUME
             </h1>
-            <p className="text-slate-500 text-sm mt-1">
-              Analyze coach-client conversations and generate structured, evidence-grounded health profiles.
+            <p className="text-white/30 text-sm mt-1.5 font-medium tracking-wide">
+              Client Intelligence Portal
             </p>
           </div>
-          <div>
-            <button
-              id="btn-load-demo"
-              onClick={loadDemoData}
-              className="flex items-center gap-1.5 px-4 py-2 border border-slate-200 text-slate-600 bg-white rounded-lg text-sm font-semibold hover:bg-slate-50 hover:text-slate-800 transition-all shadow-sm cursor-pointer"
-            >
-              <RefreshCw size={15} />
-              Load Demo Report
-            </button>
-          </div>
+          <button
+            id="btn-load-demo"
+            onClick={loadDemoData}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] text-white/50 rounded-xl text-xs font-bold tracking-wide hover:bg-white/[0.08] hover:text-white/70 transition-all duration-200 cursor-pointer"
+          >
+            <RefreshCw size={13} />
+            Demo Report
+          </button>
         </header>
 
-        {/* API Key Missing Warning */}
+        {/* ─── API Key Warning ─── */}
         {!apiKey && (
-          <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm shadow-sm">
-            <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={18} />
-            <div>
-              <span className="font-bold">Gemini API Key Missing:</span> FUME will not be able to analyze live conversations. Please configure the <code>GEMINI_KEY</code> inside your <code>.env</code> file.
-            </div>
+          <div className="flex items-start gap-3 p-4 bg-red-500/[0.06] border border-red-500/15 rounded-xl text-red-400 text-sm">
+            <AlertTriangle className="shrink-0 mt-0.5" size={16} />
+            <span className="text-[13px]">
+              <span className="font-bold">API key missing.</span>{' '}
+              Add <code className="bg-white/[0.06] px-1.5 py-0.5 rounded text-[11px]">GEMINI_KEY</code> to your <code className="bg-white/[0.06] px-1.5 py-0.5 rounded text-[11px]">.env</code> file.
+            </span>
           </div>
         )}
 
-        {/* Conversation Input Card */}
-        <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
-          <div className="flex justify-between items-center">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Conversation Transcript</h2>
+        {/* ─── Conversation Input ─── */}
+        <section className="glass-card p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <div className="w-1 h-5 bg-blue-500 rounded-full"></div>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Conversation Transcript</h2>
           </div>
 
           <textarea
@@ -241,33 +231,33 @@ function App() {
             value={conversationText}
             onChange={(e) => setConversationText(e.target.value)}
             placeholder="Paste client-coach chat transcripts here..."
-            className="w-full h-80 p-4 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white font-mono placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full h-72 p-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl text-[13px] text-white/80 font-mono placeholder-white/15 focus:outline-none focus:border-blue-500/30 focus:bg-white/[0.05] resize-none transition-colors"
           />
 
           <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
             <button
               id="btn-clear"
               onClick={() => { setConversationText(''); setError(null); }}
-              className="text-sm font-bold text-slate-400 hover:text-slate-600 self-center cursor-pointer transition-colors"
+              className="text-xs font-bold text-white/20 hover:text-white/50 transition-colors cursor-pointer"
             >
-              Clear Text
+              Clear
             </button>
-            
-            <div className="flex flex-wrap items-center justify-end gap-3">
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
               <button
                 id="btn-load-sample"
                 onClick={loadSample}
-                className="px-4 py-2 border border-slate-200 text-slate-600 bg-white rounded-lg text-xs font-bold hover:bg-slate-50 transition-all cursor-pointer"
+                className="px-4 py-2 bg-white/[0.04] border border-white/[0.08] text-white/40 rounded-xl text-[11px] font-bold tracking-wide hover:bg-white/[0.08] hover:text-white/60 transition-all cursor-pointer"
               >
                 Load Sample
               </button>
-              
+
               <label
                 htmlFor="file-upload"
-                className="px-4 py-2 border border-slate-200 text-slate-600 bg-white rounded-lg text-xs font-bold hover:bg-slate-50 cursor-pointer transition-all flex items-center gap-1.5"
+                className="px-4 py-2 bg-white/[0.04] border border-white/[0.08] text-white/40 rounded-xl text-[11px] font-bold tracking-wide hover:bg-white/[0.08] hover:text-white/60 transition-all cursor-pointer flex items-center gap-1.5"
               >
-                <Upload size={13} />
-                Upload File (.txt)
+                <Upload size={12} />
+                Upload .txt
               </label>
               <input
                 id="file-upload"
@@ -281,20 +271,20 @@ function App() {
                 id="btn-analyze"
                 disabled={isAnalyzing || !apiKey}
                 onClick={handleAnalyze}
-                className={`flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold rounded-lg text-white shadow-sm transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-[11px] font-bold tracking-wide transition-all duration-200 cursor-pointer ${
                   isAnalyzing || !apiKey
-                    ? 'bg-slate-300 border border-slate-300 text-slate-500 cursor-not-allowed'
-                    : 'bg-blue-600 border border-blue-600 hover:bg-blue-700 hover:border-blue-700'
+                    ? 'bg-white/[0.04] border border-white/[0.06] text-white/15 cursor-not-allowed'
+                    : 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-500 hover:shadow-blue-500/30 glow-blue'
                 }`}
               >
                 {isAnalyzing ? (
                   <>
-                    <Loader2 className="animate-spin" size={14} />
+                    <Loader2 className="animate-spin" size={13} />
                     Analyzing...
                   </>
                 ) : (
                   <>
-                    <Play size={12} fill="white" />
+                    <Play size={11} fill="white" />
                     Analyze
                   </>
                 )}
@@ -303,239 +293,167 @@ function App() {
           </div>
 
           {error && (
-            <div id="error-message" className="p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm font-medium flex items-center gap-2">
-              <AlertTriangle size={16} className="text-red-500" />
+            <div id="error-message" className="flex items-center gap-2 p-3 bg-red-500/[0.06] border border-red-500/15 rounded-xl text-red-400 text-[13px] font-medium">
+              <AlertTriangle size={14} />
               {error}
             </div>
           )}
         </section>
 
-        {/* Loading Spinner */}
+        {/* ─── Loading State ─── */}
         {isAnalyzing && (
-          <div className="flex flex-col items-center justify-center py-12 space-y-3">
-            <Loader2 className="animate-spin text-blue-500" size={32} />
-            <span id="loader-analyzing" className="text-sm font-medium text-slate-500">
-              Generating weekly client intelligence report...
+          <div className="flex flex-col items-center justify-center py-16 space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+              <Loader2 className="animate-spin text-blue-400" size={24} />
+            </div>
+            <span id="loader-analyzing" className="text-sm font-medium text-white/30 animate-pulse-glow">
+              Generating intelligence report...
             </span>
           </div>
         )}
 
-        {/* Empty State */}
+        {/* ─── Empty State ─── */}
         {!analysisResult && !isAnalyzing && (
-          <div className="bg-white border border-slate-200 border-dashed rounded-xl p-12 text-center text-slate-400 shadow-sm flex flex-col items-center justify-center space-y-3">
-            <span className="text-4xl" role="img" aria-label="document">📝</span>
-            <p className="text-slate-500 font-medium max-w-md text-sm leading-relaxed">
-              Load the sample conversation or upload a transcript to generate the weekly client intelligence report.
+          <div className="glass-card border-dashed p-16 text-center flex flex-col items-center justify-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center">
+              <Zap className="text-white/15" size={24} />
+            </div>
+            <p className="text-white/25 font-medium max-w-sm text-sm leading-relaxed">
+              Load a sample conversation or upload a transcript to generate the weekly intelligence report.
             </p>
           </div>
         )}
 
-        {/* Intelligence Report Results */}
+        {/* ─── Report Results ─── */}
         {analysisResult && !isAnalyzing && editableData && (
           <div className="space-y-8">
+
             {isEditing ? (
-              /* Edit Mode Card */
-              <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm space-y-6">
-                <div className="border-b border-slate-100 pb-3">
-                  <h3 className="text-lg font-bold text-slate-900">Edit Findings</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Correct or refine the extracted items before saving.</p>
+              /* ── Edit Mode ── */
+              <div className="glass-card p-6 space-y-6">
+                <div className="border-b border-white/[0.06] pb-4">
+                  <h3 className="text-lg font-bold text-white/90">Edit Findings</h3>
+                  <p className="text-[11px] text-white/25 mt-1">Correct or refine extracted items before saving.</p>
                 </div>
 
                 <div className="space-y-5">
-                  {/* Summary Edit */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Weekly Summary</label>
+                    <label className={labelClass}>Weekly Summary</label>
                     <textarea
                       value={editableData.weekly_summary}
                       onChange={(e) => handleFieldChange('weekly_summary', e.target.value)}
-                      className="w-full p-3 border border-slate-200 rounded-xl text-sm font-sans focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className={`${inputClass} resize-none`}
                       rows={4}
                     />
                   </div>
 
-                  {/* Recommendation Edit */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Coach Next Action</label>
+                    <label className={labelClass}>Coach Next Action</label>
                     <textarea
                       value={editableData.coach_next_action}
                       onChange={(e) => handleFieldChange('coach_next_action', e.target.value)}
-                      className="w-full p-3 border border-slate-200 rounded-xl text-sm font-sans focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className={`${inputClass} resize-none`}
                       rows={2}
                     />
                   </div>
 
                   {/* Metrics Edit */}
-                  <div className="border-t border-slate-100 pt-4 space-y-4">
-                    <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Metric Insights</span>
-                    
-                    {/* Loops over standard metrics */}
+                  <div className="border-t border-white/[0.06] pt-5 space-y-4">
+                    <span className={labelClass}>Metric Insights</span>
+
                     {(['nutrition', 'exercise', 'sleep', 'water', 'stress'] as const).map((metric) => (
-                      <div key={metric} className="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-100">
-                        <span className="block text-xs font-bold text-slate-700 capitalize">{metric}</span>
+                      <div key={metric} className="bg-white/[0.03] p-4 rounded-xl space-y-3 border border-white/[0.06]">
+                        <span className="block text-xs font-bold text-white/50 capitalize">{metric}</span>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           {metric === 'exercise' ? (
                             <>
                               <div>
-                                <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Status</label>
-                                <input
-                                  type="text"
-                                  value={editableData.exercise.status || ''}
-                                  onChange={(e) => handleNestedFieldChange('exercise', 'status', e.target.value)}
-                                  className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                                />
+                                <label className={labelClass}>Status</label>
+                                <input type="text" value={editableData.exercise.status || ''} onChange={(e) => handleNestedFieldChange('exercise', 'status', e.target.value)} className={inputClass} />
                               </div>
                               <div>
-                                <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Steps</label>
-                                <input
-                                  type="text"
-                                  value={editableData.exercise.steps || ''}
-                                  onChange={(e) => handleNestedFieldChange('exercise', 'steps', e.target.value)}
-                                  className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                                />
+                                <label className={labelClass}>Steps</label>
+                                <input type="text" value={editableData.exercise.steps || ''} onChange={(e) => handleNestedFieldChange('exercise', 'steps', e.target.value)} className={inputClass} />
                               </div>
                             </>
                           ) : metric === 'sleep' ? (
                             <div>
-                              <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Quality</label>
-                              <input
-                                type="text"
-                                value={editableData.sleep.quality || ''}
-                                onChange={(e) => handleNestedFieldChange('sleep', 'quality', e.target.value)}
-                                className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                              />
+                              <label className={labelClass}>Quality</label>
+                              <input type="text" value={editableData.sleep.quality || ''} onChange={(e) => handleNestedFieldChange('sleep', 'quality', e.target.value)} className={inputClass} />
                             </div>
                           ) : metric === 'water' ? (
                             <div>
-                              <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Amount</label>
-                              <input
-                                type="text"
-                                value={editableData.water.amount || ''}
-                                onChange={(e) => handleNestedFieldChange('water', 'amount', e.target.value)}
-                                className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                              />
+                              <label className={labelClass}>Amount</label>
+                              <input type="text" value={editableData.water.amount || ''} onChange={(e) => handleNestedFieldChange('water', 'amount', e.target.value)} className={inputClass} />
                             </div>
                           ) : metric === 'stress' ? (
                             <>
                               <div>
-                                <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Symptoms</label>
-                                <input
-                                  type="text"
-                                  value={editableData.stress.symptoms || ''}
-                                  onChange={(e) => handleNestedFieldChange('stress', 'symptoms', e.target.value)}
-                                  className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                                />
+                                <label className={labelClass}>Symptoms</label>
+                                <input type="text" value={editableData.stress.symptoms || ''} onChange={(e) => handleNestedFieldChange('stress', 'symptoms', e.target.value)} className={inputClass} />
                               </div>
                               <div>
-                                <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Stress Level</label>
-                                <input
-                                  type="text"
-                                  value={editableData.stress.stress || ''}
-                                  onChange={(e) => handleNestedFieldChange('stress', 'stress', e.target.value)}
-                                  className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                                />
+                                <label className={labelClass}>Stress Level</label>
+                                <input type="text" value={editableData.stress.stress || ''} onChange={(e) => handleNestedFieldChange('stress', 'stress', e.target.value)} className={inputClass} />
                               </div>
                             </>
                           ) : (
                             <div>
-                              <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Status</label>
-                              <input
-                                type="text"
-                                value={editableData.nutrition.status || ''}
-                                onChange={(e) => handleNestedFieldChange('nutrition', 'status', e.target.value)}
-                                className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                              />
+                              <label className={labelClass}>Status</label>
+                              <input type="text" value={editableData.nutrition.status || ''} onChange={(e) => handleNestedFieldChange('nutrition', 'status', e.target.value)} className={inputClass} />
                             </div>
                           )}
-                          
                           <div>
-                            <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Classification</label>
-                            <select
-                              value={editableData[metric].classification}
-                              onChange={(e) => handleNestedFieldChange(metric, 'classification', e.target.value)}
-                              className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                            >
+                            <label className={labelClass}>Classification</label>
+                            <select value={editableData[metric].classification} onChange={(e) => handleNestedFieldChange(metric, 'classification', e.target.value)} className={selectClass}>
                               <option value="Confirmed Fact">Confirmed Fact</option>
                               <option value="Client Reported">Client Reported</option>
                               <option value="AI Inference">AI Inference</option>
                               <option value="Unavailable">Unavailable</option>
                             </select>
                           </div>
-
                           <div>
-                            <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Confidence (%)</label>
-                            <input
-                              type="number"
-                              value={editableData[metric].confidence}
-                              onChange={(e) => handleNestedFieldChange(metric, 'confidence', parseInt(e.target.value) || 0)}
-                              className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                            />
+                            <label className={labelClass}>Confidence (%)</label>
+                            <input type="number" value={editableData[metric].confidence} onChange={(e) => handleNestedFieldChange(metric, 'confidence', parseInt(e.target.value) || 0)} className={inputClass} />
                           </div>
                         </div>
-
                         <div>
-                          <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Evidence</label>
-                          <textarea
-                            value={editableData[metric].evidence}
-                            onChange={(e) => handleNestedFieldChange(metric, 'evidence', e.target.value)}
-                            className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs font-mono"
-                            rows={2}
-                          />
+                          <label className={labelClass}>Evidence</label>
+                          <textarea value={editableData[metric].evidence} onChange={(e) => handleNestedFieldChange(metric, 'evidence', e.target.value)} className={`${inputClass} font-mono resize-none`} rows={2} />
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  {/* Barriers & Actions Edit */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+                  {/* Barriers & Actions */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-white/[0.06] pt-5">
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Barriers</span>
+                      <span className={labelClass}>Barriers</span>
                       {editableData.barriers.map((barrier, index) => (
-                        <input
-                          key={index}
-                          type="text"
-                          value={barrier}
-                          onChange={(e) => handleBarrierChange(index, e.target.value)}
-                          className="w-full p-2 border border-slate-200 rounded-lg text-xs"
-                        />
+                        <input key={index} type="text" value={barrier} onChange={(e) => handleBarrierChange(index, e.target.value)} className={inputClass} />
                       ))}
                     </div>
-
                     <div className="space-y-2">
-                      <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Actions</span>
+                      <span className={labelClass}>Pending Actions</span>
                       {editableData.pending_actions.map((action, index) => (
-                        <input
-                          key={index}
-                          type="text"
-                          value={action}
-                          onChange={(e) => handleActionChange(index, e.target.value)}
-                          className="w-full p-2 border border-slate-200 rounded-lg text-xs"
-                        />
+                        <input key={index} type="text" value={action} onChange={(e) => handleActionChange(index, e.target.value)} className={inputClass} />
                       ))}
                     </div>
                   </div>
 
-                  {/* Risk Flags Edit */}
-                  <div className="border-t border-slate-100 pt-4 space-y-3">
-                    <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Risk Flags</span>
+                  {/* Risk Flags */}
+                  <div className="border-t border-white/[0.06] pt-5 space-y-3">
+                    <span className={labelClass}>Risk Flags</span>
                     {editableData.risk_flags.map((risk, index) => (
-                      <div key={index} className="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-2">
+                      <div key={index} className="bg-white/[0.03] p-3.5 rounded-xl border border-white/[0.06] space-y-2">
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Risk Title</label>
-                            <input
-                              type="text"
-                              value={risk.title}
-                              onChange={(e) => handleRiskChange(index, 'title', e.target.value)}
-                              className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                            />
+                            <label className={labelClass}>Title</label>
+                            <input type="text" value={risk.title} onChange={(e) => handleRiskChange(index, 'title', e.target.value)} className={inputClass} />
                           </div>
                           <div>
-                            <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Severity</label>
-                            <select
-                              value={risk.severity}
-                              onChange={(e) => handleRiskChange(index, 'severity', e.target.value)}
-                              className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                            >
+                            <label className={labelClass}>Severity</label>
+                            <select value={risk.severity} onChange={(e) => handleRiskChange(index, 'severity', e.target.value)} className={selectClass}>
                               <option value="High">High</option>
                               <option value="Medium">Medium</option>
                               <option value="Low">Low</option>
@@ -543,13 +461,8 @@ function App() {
                           </div>
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Evidence</label>
-                          <textarea
-                            value={risk.evidence}
-                            onChange={(e) => handleRiskChange(index, 'evidence', e.target.value)}
-                            className="w-full p-2 border border-slate-200 bg-white rounded-lg text-xs"
-                            rows={1}
-                          />
+                          <label className={labelClass}>Evidence</label>
+                          <textarea value={risk.evidence} onChange={(e) => handleRiskChange(index, 'evidence', e.target.value)} className={`${inputClass} resize-none`} rows={1} />
                         </div>
                       </div>
                     ))}
@@ -557,64 +470,82 @@ function App() {
                 </div>
               </div>
             ) : (
-              /* View Mode Layout */
+              /* ── View Mode ── */
               <>
-                {/* 1. Weekly Summary Card */}
                 <SummaryCard data={analysisResult} />
 
-                {/* 2. Metrics Grid */}
-                <div className="space-y-3">
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Metrics Grid</h3>
+                {/* Metrics Grid */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-1 h-5 bg-blue-500 rounded-full"></div>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Health Metrics</h3>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <InsightCard title="Nutrition" insight={analysisResult.nutrition} />
                     <InsightCard title="Exercise / Steps" insight={analysisResult.exercise} />
                     <InsightCard title="Sleep" insight={analysisResult.sleep} />
                     <InsightCard title="Water Intake" insight={analysisResult.water} />
                     <InsightCard title="Symptoms / Stress" insight={analysisResult.stress} />
-                    
-                    {/* Barriers & Actions combined as an extra card inside the grid for clean minimal space */}
-                    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+
+                    {/* Barriers & Actions card */}
+                    <div className="glass-card p-5 space-y-4 flex flex-col justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-slate-800 mb-2">Key Barriers</h4>
-                        {analysisResult.barriers.length === 0 ? (
-                          <p className="text-xs text-slate-400 italic">No barriers identified.</p>
-                        ) : (
-                          <ul className="list-disc list-inside text-xs text-slate-600 space-y-1">
-                            {analysisResult.barriers.map((barrier, i) => (
-                              <li key={i}>{barrier}</li>
-                            ))}
-                          </ul>
+                        <div className="flex items-center gap-2 mb-3">
+                          <ListChecks size={16} className="text-blue-400" />
+                          <h4 className="text-sm font-bold text-white/90">Barriers & Actions</h4>
+                        </div>
+
+                        {analysisResult.barriers.length > 0 && (
+                          <div className="mb-3">
+                            <span className="block text-[10px] font-semibold text-white/20 uppercase tracking-[0.15em] mb-1.5">Barriers</span>
+                            <ul className="space-y-1">
+                              {analysisResult.barriers.map((b, i) => (
+                                <li key={i} className="text-[12px] text-white/50 flex items-start gap-2">
+                                  <span className="w-1 h-1 rounded-full bg-red-400/60 mt-1.5 shrink-0" />
+                                  {b}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         )}
-                      </div>
-                      <div className="border-t border-slate-100 pt-3">
-                        <h4 className="text-sm font-bold text-slate-800 mb-2">Pending Actions</h4>
-                        {analysisResult.pending_actions.length === 0 ? (
-                          <p className="text-xs text-slate-400 italic">No actions pending.</p>
-                        ) : (
-                          <ul className="list-disc list-inside text-xs text-slate-600 space-y-1">
-                            {analysisResult.pending_actions.map((action, i) => (
-                              <li key={i}>{action}</li>
-                            ))}
-                          </ul>
+
+                        {analysisResult.pending_actions.length > 0 && (
+                          <div>
+                            <span className="block text-[10px] font-semibold text-white/20 uppercase tracking-[0.15em] mb-1.5">Actions</span>
+                            <ul className="space-y-1">
+                              {analysisResult.pending_actions.map((a, i) => (
+                                <li key={i} className="text-[12px] text-white/50 flex items-start gap-2">
+                                  <span className="w-1 h-1 rounded-full bg-blue-400/60 mt-1.5 shrink-0" />
+                                  {a}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {analysisResult.barriers.length === 0 && analysisResult.pending_actions.length === 0 && (
+                          <p className="text-[12px] text-white/20 italic">None identified.</p>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* 3. Risk Flags */}
+                {/* Risk Flags */}
                 <RiskCard risks={analysisResult.risk_flags} />
 
-                {/* 4. Coach Recommendation */}
-                <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-2">
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Coach Recommendation</h3>
-                  <h4 className="text-base font-bold text-slate-800">Recommended Next Action</h4>
-                  <p className="text-slate-700 leading-relaxed text-sm">{analysisResult.coach_next_action}</p>
+                {/* Coach Recommendation */}
+                <div className="glass-card p-6 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-1 h-5 bg-emerald-500 rounded-full"></div>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Coach Recommendation</h3>
+                  </div>
+                  <p className="text-[15px] text-white/70 leading-relaxed">{analysisResult.coach_next_action}</p>
                 </div>
               </>
             )}
 
-            {/* 5. Human Review Workflow Panel */}
+            {/* Human Review */}
             <HumanReview
               status={reviewStatus}
               onStatusChange={setReviewStatus}
@@ -623,6 +554,13 @@ function App() {
             />
           </div>
         )}
+
+        {/* Footer */}
+        <footer className="pt-8 pb-4 border-t border-white/[0.04] text-center">
+          <p className="text-[11px] text-white/15 tracking-wide">
+            FUME Client Intelligence · GenAI Product Intern Assignment
+          </p>
+        </footer>
       </div>
     </div>
   );

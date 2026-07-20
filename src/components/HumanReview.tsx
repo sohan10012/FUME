@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Edit2, X, ClipboardCheck } from 'lucide-react';
+import { Check, Pencil, X, ClipboardCheck } from 'lucide-react';
 
 interface HumanReviewProps {
   status: 'Pending' | 'Approved' | 'Rejected';
@@ -15,64 +15,69 @@ export const HumanReview: React.FC<HumanReviewProps> = ({
   onToggleEdit
 }) => {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+    <div className="glass-card p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center space-x-2">
-          <ClipboardCheck className="text-blue-500" size={20} />
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-blue-400">
+            <ClipboardCheck size={18} />
+          </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-800">Human Review Workflow</h3>
-            <p className="text-xs text-slate-400 mt-0.5">Validate the AI-generated intelligence and save necessary changes.</p>
+            <h3 className="text-sm font-bold text-white/90">Human Review</h3>
+            <p className="text-[11px] text-white/25 mt-0.5">Validate and confirm the AI-generated findings.</p>
           </div>
         </div>
-        <div className="flex items-center space-x-2">
-          <span className="text-xs font-semibold text-slate-400">Current Status:</span>
-          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-            status === 'Approved' ? 'bg-green-50 text-green-700 border-green-200' :
-            status === 'Rejected' ? 'bg-red-50 text-red-700 border-red-200' :
-            'bg-amber-50 text-amber-700 border-amber-200'
+
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-semibold text-white/20 uppercase tracking-[0.15em]">Status</span>
+          <span className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border ${
+            status === 'Approved'
+              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+              : status === 'Rejected'
+              ? 'bg-red-500/10 text-red-400 border-red-500/20'
+              : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
           }`}>
             {status}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100">
+      <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.06]">
         <button
           id="btn-approve"
           onClick={() => onStatusChange('Approved')}
-          className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-5 py-2 text-[11px] font-bold tracking-wide rounded-xl transition-all duration-200 cursor-pointer ${
             status === 'Approved'
-              ? 'bg-green-600 text-white shadow-sm hover:bg-green-700'
-              : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
+              ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+              : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20'
           }`}
         >
-          <Check size={14} />
+          <Check size={13} />
           Approve
         </button>
 
         <button
           id="btn-edit"
           onClick={onToggleEdit}
-          className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-5 py-2 text-[11px] font-bold tracking-wide rounded-xl border transition-all duration-200 cursor-pointer ${
             isEditing
-              ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
-              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              ? 'bg-blue-500 text-white border-blue-500 shadow-lg shadow-blue-500/20'
+              : 'bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80'
           }`}
         >
-          <Edit2 size={14} />
+          <Pencil size={13} />
           {isEditing ? 'Save Changes' : 'Edit Findings'}
         </button>
 
         <button
           id="btn-reject"
           onClick={() => onStatusChange('Rejected')}
-          className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-5 py-2 text-[11px] font-bold tracking-wide rounded-xl transition-all duration-200 cursor-pointer ${
             status === 'Rejected'
-              ? 'bg-red-600 text-white shadow-sm hover:bg-red-700'
-              : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+              ? 'bg-red-500 text-white shadow-lg shadow-red-500/20'
+              : 'bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20'
           }`}
         >
-          <X size={14} />
+          <X size={13} />
           Reject
         </button>
       </div>
